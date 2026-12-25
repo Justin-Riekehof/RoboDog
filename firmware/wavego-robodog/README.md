@@ -75,6 +75,7 @@ premise. The fork only ever *adds* lines; a test enforces both properties.
 | `watchdog` | serial + HTTP | arm the link watchdog, value in ms, `0` = off |
 | `ping` | serial + HTTP | keep-alive that changes nothing else |
 | `snap` | serial | grab one camera frame; `val=1` also dumps it as base64 |
+| `wifi` | serial | `val=0` reports mode, network and IP; `val=1` with `ssid` and `pwd` stores a network and joins it, an empty `ssid` forgets it |
 | `leg` | serial | stage one foot target: `{"var":"leg","val":1,"x":16,"y":95,"z":25}` |
 | `apply` | serial | move every staged leg at once |
 | `pose` | HTTP | a whole pose in one request: `/control?var=pose&val=0&cmd=0&l1x=16&l1y=95&l1z=25&l2x=-16&...&l4z=25` |

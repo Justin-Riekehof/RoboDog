@@ -62,6 +62,9 @@ extern int ROBODOG_WATCHDOG_TRIPPED = 0;
 
 // RoboDog: defined in app_httpd.cpp, which has the camera headers.
 extern void robodogSnap(int withImage);
+// RoboDog: stored network credentials, defined in app_httpd.cpp.
+extern void robodogWifiReport();
+extern void robodogWifiSet(const char *ssid, const char *pwd);   // RoboDog
 // RoboDog: defined further down, next to the ramp itself. Declared here
 // because the watchdog below has to be able to end a ramp in flight.
 extern void robodogRampCancel();
@@ -385,6 +388,19 @@ void serialCtrl(){
       // {"var":"cam_ae_level","val":2}, {"var":"cam_report","val":0}.
       else if(strncmp(robodogVar(), "cam_", 4) == 0){
         robodogCameraSet(robodogVar() + 4, val);
+      }
+
+      // Network. {"var":"wifi","val":0} reports; val=1 with "ssid" and "pwd"
+      // stores and joins, an empty ssid forgets. Serial only on purpose: over
+      // HTTP the password would travel in a URL. Refused while walking, since
+      // switching networks cuts the link that could stop the robot.
+      else if(docReceive["var"] == "wifi"){
+        const char *ssid = docReceive["ssid"];
+        const char *pwd = docReceive["pwd"];
+        if(val != 1){robodogWifiReport();}
+        else if(moveFB != 0 || moveLR != 0){Serial.println("ROBODOG: wifi refused, robot is moving");}
+        else if(ssid == NULL){Serial.println("ROBODOG: wifi needs an ssid");}
+        else{robodogWifiSet(ssid, pwd ? pwd : "");}
       }
 
       // Stage one leg's foot target; see robodogLegTarget above.

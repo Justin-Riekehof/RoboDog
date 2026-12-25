@@ -141,7 +141,72 @@ extern void getWifiStatus(){
 }
 
 
+// === RoboDog: join a known network, credentials from NVS ==================
+// The vendor's station mode takes its credentials from this source file, which
+// would put a real password into the repository. These live in their own NVS
+// namespace instead and arrive over serial only ({"var":"wifi"}, WAVEGO.ino).
+// With nothing stored the robot boots exactly as before. If the network does
+// not answer, it falls back to its own access point, so it is never
+// unreachable because a phone's hotspot is off. The ESP32 radio is 2.4 GHz only.
+#include <Preferences.h>
+static const unsigned long ROBODOG_STA_TIMEOUT_MS = 15000;
+
+static bool robodogStaStart(){
+  Preferences store;
+  if(!store.begin("RobodogWifi", true)){return false;}   // nothing stored yet
+  String ssid = store.getString("ssid", "");
+  String pwd = store.getString("pwd", "");
+  store.end();
+  if(ssid.length() == 0){return false;}
+
+  WIFI_MODE = 3;
+  WiFi.persistent(false);      // one copy of the password in flash is enough
+  WiFi.mode(WIFI_MODE_STA);
+  WiFi.setSleep(false);        // modem sleep adds latency to every command
+  WiFi.begin(ssid.c_str(), pwd.c_str());
+  unsigned long started = millis();
+  while(WiFi.status() != WL_CONNECTED && millis() - started < ROBODOG_STA_TIMEOUT_MS){
+    delay(100);
+  }
+  if(WiFi.status() != WL_CONNECTED){
+    Serial.println("ROBODOG: wifi join FAILED, falling back to access point");
+    WiFi.disconnect();
+    WiFi.mode(WIFI_MODE_AP);
+    return false;
+  }
+  WIFI_MODE = 2;
+  getIP();
+  return true;
+}
+
+// Mode, network and address. Never the password.
+extern void robodogWifiReport(){
+  Serial.print("ROBODOG: wifi mode=");
+  Serial.print(WIFI_MODE == 2 ? "sta" : (WIFI_MODE == 1 ? "ap" : "connecting"));
+  Serial.print(" ssid=");
+  Serial.print(WIFI_MODE == 1 ? String(AP_SSID) : WiFi.SSID());
+  Serial.print(" ip=");Serial.println(IP_ADDRESS);
+}
+
+// Empty ssid = forget, back to access point mode at once.
+extern void robodogWifiSet(const char *ssid, const char *pwd){
+  Preferences store;
+  if(!store.begin("RobodogWifi", false)){
+    Serial.println("ROBODOG: wifi storage FAILED");
+    return;
+  }
+  store.putString("ssid", ssid);
+  store.putString("pwd", pwd);
+  store.end();
+  WiFi.disconnect();
+  if(!robodogStaStart()){WiFi.mode(WIFI_MODE_AP);setAP();}
+  robodogWifiReport();
+}
+// === end RoboDog ===========================================================
+
+
 void wifiInit(){
+  if(robodogStaStart()){robodogWifiReport();return;}   // RoboDog: stored network first
   WIFI_MODE = DEFAULT_WIFI_MODE;
   if(WIFI_MODE == 1){setAP();}
   else if(WIFI_MODE == 2){setSTA();}
