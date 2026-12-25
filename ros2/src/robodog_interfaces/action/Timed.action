@@ -1,0 +1,15 @@
+# One drive move held for a duration, then the robot stands still.
+# The action's name is the move: /robodog/forward, /robodog/left, ...
+
+# Seconds to hold the move (> 0, at most 600).
+float32 duration
+---
+bool success
+# "done", or why it ended early (canceled, preempted, e-stop, ...).
+string message
+float32 elapsed
+---
+float32 elapsed
+float32 remaining
+# ARMED / DISARMED / ESTOPPED, as the safety supervisor sees it.
+string safety_state

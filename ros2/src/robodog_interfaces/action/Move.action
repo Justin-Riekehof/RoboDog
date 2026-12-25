@@ -1,0 +1,15 @@
+# The generic form of the drive actions: name the move in the goal.
+
+# One of: forward backward left right forward_left forward_right
+#         backward_left backward_right wait
+string command
+# Seconds to hold the move (> 0, at most 600).
+float32 duration
+---
+bool success
+string message
+float32 elapsed
+---
+float32 elapsed
+float32 remaining
+string safety_state
