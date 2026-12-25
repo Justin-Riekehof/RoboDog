@@ -448,6 +448,36 @@ runner, the parser, the vocabulary and the whole teach-UI path are covered
 against a scripted detector and a fake model server, none of which needs the
 extra. The first waits for the robot.*
 
+## M9 — The show page ("RoboDög") ⏳ step 1 built, not yet on the robot
+
+A page for the content creator Dävid (YouTube `@DävidMitÄ`, Twitch
+`derumlautmann`): cute, funny tricks on a theatre stage in the spirit of his
+channel banner. Everything on it is drawn for this repo -- no photos, logos or
+third-party game characters. The page is in German because its audience is.
+
+**Step 1, built 2026-12-25 with mock and twin only:** `robodog show`, twelve
+finite tricks (`show/tricks.py`), one stage that performs them
+(`show/stage.py`), hold-to-drive on a one-second lease, and a stop.
+
+**Step 2, on the robot:** watch every trick on the stand, then on the floor
+(ASSUMPTIONS H1), and tune the ones that look wrong.
+
+**Step 3, viewers on Twitch, not started.** The shape it should take:
+
+- Chat only ever names a trick id from the catalogue. No free text, no poses,
+  no drive moves: a latched walk steered through seconds of stream delay is
+  not controllable by anyone.
+- A request waits in a queue until a moderator approves it; approval expires.
+  Cooldowns per viewer and overall, and a hard pause for streamer and mods.
+- The queue calls `Stage.perform` and nothing else, so the supervisor and the
+  one-trick-at-a-time rule hold no matter who asked.
+- It connects outwards to Twitch. The page itself stays on loopback; nothing on
+  the robot's network is exposed to the internet.
+- Someone is beside the robot with the power switch whenever it is live.
+
+**Acceptance (step 2):** every trick watched on the real robot, on the stand and
+on the floor, with a stop in the middle of at least one.
+
 ## M7 — Outlook (not scheduled)
 
 - USB-serial backend as a second transport (the serial JSON path accepts

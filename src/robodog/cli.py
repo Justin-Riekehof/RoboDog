@@ -495,6 +495,40 @@ def cmd_teach(args: argparse.Namespace) -> int:
     return result
 
 
+def cmd_show(args: argparse.Namespace) -> int:
+    """The audience-facing page: a fixed set of tricks and a hold-to-drive pad."""
+    import threading
+
+    from robodog.show.stage import Stage
+    from robodog.show.webui import serve_show
+    from robodog.teach.repl import TEACH_VIEWER_WATCHDOG, TEACH_WATCHDOG, RealtimeTicker
+
+    on_hardware = args.backend == "http"
+    if on_hardware and not args.yes:
+        print("Buttons on this page will MOVE THE REAL ROBOT.")
+        print("Put it on a stand with its legs free until every trick has been")
+        print("watched there once, and keep the power switch in reach.")
+        if input("Type 'yes' to continue: ").strip().lower() not in ("yes", "y", "j", "ja"):
+            print("Aborted; nothing was sent.")
+            return 1
+
+    backend = make_backend(args.backend, host=args.host, timeout=args.timeout, viewer=args.viewer)
+    # On hardware the transport decides at connect, as in cmd_teach.
+    watchdog = None if on_hardware else (TEACH_VIEWER_WATCHDOG if args.viewer else TEACH_WATCHDOG)
+    with RobotClient(backend, watchdog_timeout=watchdog) as client:
+        client.arm()
+        lock = threading.Lock()
+        ticker = RealtimeTicker(client, lock, tick=client.suggested_tick)
+        ticker.start()
+        try:
+            return serve_show(
+                Stage(client, lock=lock), port=args.port, open_browser=not args.no_browser
+            )
+        finally:
+            ticker.stop()
+            client.disarm()
+
+
 def _open_vision(args: argparse.Namespace, client: RobotClient) -> VisionService | None:
     """Start the vision loop, if it was asked for. It owns the robot's stream.
 
@@ -817,6 +851,25 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-llm", action="store_true", help="no language model; the command box is off"
     )
     p_teach.set_defaults(func=cmd_teach)
+
+    p_show = sub.add_parser("show", help="show page: cute tricks and a hold-to-drive pad")
+    p_show.add_argument(
+        "--backend",
+        choices=("mock", "sim", "http"),
+        default="mock",
+        help="mock = page only; sim = MuJoCo twin; http = the real robot over Wi-Fi",
+    )
+    p_show.add_argument("--host", default=DEFAULT_HOST, help="robot address (http backend)")
+    p_show.add_argument(
+        "--timeout", type=float, default=DEFAULT_TIMEOUT, help="per-request timeout in seconds"
+    )
+    p_show.add_argument("--yes", action="store_true", help="skip the hardware safety prompt")
+    p_show.add_argument("--viewer", action="store_true", help="open the MuJoCo viewer (sim)")
+    p_show.add_argument("--port", type=int, default=0, help="page port (default: pick a free one)")
+    p_show.add_argument(
+        "--no-browser", action="store_true", help="do not open the browser automatically"
+    )
+    p_show.set_defaults(func=cmd_show)
 
     p_intent = sub.add_parser(
         "intent", help="map a sentence onto a behaviour call (no robot, no camera)"

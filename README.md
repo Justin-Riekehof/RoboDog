@@ -49,6 +49,16 @@ uv run robodog intent "Komm zu mir"
 uv run robodog viz --pose stand --out stand.png
 ```
 
+## Show page (M9)
+
+```console
+uv run robodog show                       # the page alone, no robot
+uv run robodog show --backend sim --viewer
+uv run robodog show --backend http --host <robot ip>
+```
+
+Twelve short tricks and a hold-to-drive pad, in German. Esc or STOPP stops.
+
 ## Digital twin (MuJoCo, no hardware)
 
 ```console
