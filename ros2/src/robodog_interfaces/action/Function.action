@@ -1,0 +1,12 @@
+# One of the firmware's canned animations (steady_toggle stay_low handshake jump
+# action_a action_b action_c init_pos middle_pos). Finishes after a settle time
+# that fits the animation; the firmware gives no completion signal (ASSUMPTIONS B4).
+
+string mode
+---
+bool success
+string message
+float32 elapsed
+---
+float32 elapsed
+string safety_state

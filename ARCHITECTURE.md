@@ -306,6 +306,9 @@ src/robodog/          Python package (src layout)
   viz/                stick-figure rendering from FK (optional `viz` extra)
   bringup.py          guided hardware bring-up procedure (M1)
   cli.py              `robodog` entry point
+ros2/                 ROS 2 Jazzy workspace: action interfaces, command server,
+                      Gazebo launch files (see ros2/README.md); the Gazebo twin is
+                      backends/gazebo.py + sim/sdf.py, generated like the MJCF
 tests/                pytest suite (mirrors package layout)
 firmware/             our fork of the vendor firmware (M4) -- editable,
                       adds only; `vendor/` stays the pristine reference
