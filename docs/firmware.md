@@ -153,6 +153,22 @@ theirs.
     tooling can be softened — but only for a robot running this firmware, which
     is why the host side needs to report the capability rather than assume it.
 
+## Joining your own network
+
+The fork can join an existing 2.4 GHz network instead of opening its own access
+point, so the PC keeps its internet connection. The credentials go in over USB
+and live in the ESP32's NVS, never in the repository:
+
+```console
+uv run --script firmware/provision_wifi.py --ssid "<network>"
+uv run robodog info --backend http --host <the ip it prints>
+```
+
+`--forget` goes back to the access point. If the network does not answer within
+15 s of boot, the robot opens its own access point as before. The radio is
+2.4 GHz only: an iPhone hotspot needs **Maximize Compatibility** switched on.
+Joining was verified on the robot on 2026-12-25; the fallback was not (ASSUMPTIONS D9).
+
 ## The camera
 
 It works, and *working* needs no firmware change: `http://192.168.4.1:81/stream`

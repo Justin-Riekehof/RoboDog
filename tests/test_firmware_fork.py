@@ -289,3 +289,25 @@ def test_the_baseline_keeps_the_vendors_camera_settings() -> None:
     assert "config.jpeg_quality = 63;" in source
     assert "config.frame_size = FRAMESIZE_QVGA;" in source
     assert "robodogCamera" not in source
+
+
+# --- the stored network --------------------------------------------------------
+
+
+def test_wifi_credentials_are_serial_only_and_never_printed() -> None:
+    """Over HTTP the password would travel in a URL, and a console log gets
+    pasted into reports."""
+    ino = (FORK / "WAVEGO.ino").read_text(encoding="utf-8", errors="surrogateescape")
+    httpd = (FORK / "app_httpd.cpp").read_text(encoding="utf-8", errors="surrogateescape")
+    assert 'docReceive["var"] == "wifi"' in ino
+    assert '!strcmp(variable, "wifi")' not in httpd
+    assert not re.search(r"Serial\.print(ln)?\([^\n;]*pwd", ino + httpd)
+
+
+def test_a_missing_network_falls_back_to_the_access_point() -> None:
+    """A hotspot that is off must not leave the robot unreachable."""
+    source = (FORK / "app_httpd.cpp").read_text(encoding="utf-8", errors="surrogateescape")
+    join = source.split("static bool robodogStaStart(){")[1].split("extern void")[0]
+    assert "ROBODOG_STA_TIMEOUT_MS" in join and "return false;" in join
+    init = source.split("void wifiInit(){")[1]
+    assert init.index("robodogStaStart()") < init.index("setAP()")
