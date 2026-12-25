@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboDög Show</title>
+<style>
+:root{color-scheme:dark;--red:#d90d1c;--deep:#7d0712;--wood:#c67a2e;--night:#23110b;--card:#dcb47c;--ink:#2a150b;--paper:#8fd3e6;--gold:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#fff3dd;font:17px/1.45 "Baloo 2",Nunito,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden}
+#stage{display:block;width:100%;height:clamp(300px,54vh,600px);background:#3a2117}
+.floor{background:linear-gradient(#a55f20,#6d3910 340px,#4a260c);border-top:10px solid #552b0d;padding:20px max(4vw,16px) 40px}
+.in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px}
+#say{max-width:1240px;margin:0 auto 18px;font-size:22px;font-weight:700;min-height:32px}
+#say.bad{color:#ffe08a}
+#tricks{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+.t{position:relative;background:var(--card);border:5px solid #f3dcb3;border-radius:22px 18px 24px 17px;padding:8px 12px 12px;text-align:left;box-shadow:0 6px 0 #3b1c08;overflow:hidden}
+.t:nth-child(3n+2){border-radius:16px 25px 18px 23px;transform:rotate(-.7deg)}
+.t:nth-child(4n+3){border-radius:24px 17px 21px 26px;transform:rotate(.8deg)}
+.t:hover:enabled{background:#ebc68f}
+.t:active:enabled{translate:0 4px;box-shadow:0 2px 0 #3b1c08}
+.t:disabled{background:#a98a62;border-color:#c0a37c}
+.t.on{background:var(--gold);border-color:#fff}
+.t svg{display:block;width:100%;height:98px}
+.t b{display:block;font-size:20px;line-height:1.15}
+.t span{display:block;font-size:14px;line-height:1.3;margin-top:3px}
+.t i{position:absolute;left:0;bottom:0;height:7px;width:0;background:var(--red)}
+#stop{width:100%;min-height:92px;background:var(--red);color:#fff;font-size:36px;font-weight:800;border:5px solid #ffd9d3;border-radius:20px;box-shadow:0 7px 0 #4e030a}
+#stop:active{translate:0 4px;box-shadow:0 3px 0 #4e030a}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:22px}
+#pad button{height:70px;background:var(--card);border:4px solid #f3dcb3;border-radius:18px;font-size:15px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}
+#pad button.on{background:var(--gold)}
+#pad svg{display:block;margin:0 auto 1px;width:26px;height:26px}
+.hint{font-size:15px;margin:12px 0 0}
+#quit,#reset{min-height:46px;padding:0 18px;border-radius:14px;background:#f3dcb3;font-weight:700;margin-top:18px}
+#reset{background:var(--gold);width:100%}
+#mode{max-width:1240px;margin:0 auto 12px}
+#mode span{display:inline-block;padding:6px 16px;border-radius:12px;background:#f3dcb3;color:var(--ink);font-weight:700}
+#mode.live span{background:var(--red);color:#fff}
+[hidden]{display:none!important}
+@media(max-width:820px){
+  .in{grid-template-columns:minmax(0,1fr)}
+  aside{display:contents}
+  #stop{order:-1}
+  #tricks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #stage{height:clamp(240px,42vh,400px)}
+  #stop{min-height:74px;position:sticky;top:8px}
+}
+</style>
+</head>
+<body>
+<h1>RoboDög Show</h1>
+<svg id="stage" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Der Roboterhund als Pappfigur auf einer Theaterbühne">
+  <defs>
+    <pattern id="brick" width="92" height="48" patternUnits="userSpaceOnUse"><rect width="92" height="48" fill="#4b2b1d"/><path d="M0 1h92M0 25h92M24 1v24M70 25v23" stroke="#341b11" stroke-width="3"/><path d="M28 5h60M4 29h62" stroke="#5a3524" stroke-width="2"/></pattern>
+    <radialGradient id="spot" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".5"/><stop offset="1" stop-color="#1b0a05" stop-opacity=".62"/></radialGradient>
+    <linearGradient id="boards" x2="0" y2="1"><stop offset="0" stop-color="#8f5019"/><stop offset="1" stop-color="#e29a42"/></linearGradient>
+    <linearGradient id="fold"><stop offset="0" stop-color="#8a0713"/><stop offset=".45" stop-color="#f0202f"/><stop offset="1" stop-color="#9c0916"/></linearGradient>
+    <linearGradient id="sheet" x2="1" y2="1"><stop offset="0" stop-color="#a9e2ee"/><stop offset="1" stop-color="#6cbcd6"/></linearGradient>
+  </defs>
+  <rect x="-1400" width="4000" height="450" fill="url(#brick)"/>
+  <path d="M-1400 430H2600V600H-1400z" fill="url(#boards)"/>
+  <g id="planks" stroke="#7a4214" stroke-width="3"></g>
+  <g stroke="#e9d3a8" stroke-width="3"><path d="M352 0V74M848 0V74M300 0V120M925 0V150"/></g>
+  <path d="M340 66 884 57 892 262 612 268 334 260z" fill="url(#sheet)"/>
+  <path d="M345 160 860 154M470 64l6 200M720 62l-4 202" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>
+  <!-- "RoboDög", finger-painted: strokes, not a font -->
+  <g fill="none" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#d92a2a" d="M380 212V112c50-14 62 42 4 50l46 50"/>
+    <path stroke="#f08a1d" d="M476 158c-34 4-30 56 2 54 34-2 30-56-2-54z"/>
+    <path stroke="#3aa655" d="M526 106v104m0-34c12-26 50-18 46 10-4 32-40 30-46 14"/>
+    <path stroke="#f6c21c" d="M622 158c-34 4-30 56 2 54 34-2 30-56-2-54z"/>
+    <path stroke="#2468c4" d="M676 112v98c84 6 78-108 0-98z"/>
+    <path stroke="#d92a2a" d="M776 158c-34 4-30 56 2 54 34-2 30-56-2-54zM762 120v1M792 118v1" transform="translate(-7 0)"/>
+    <path stroke="#8a4bb8" d="M846 170c-10-20-42-12-40 14 2 28 36 26 40 2v-20 44c0 28-28 32-40 18" transform="translate(12 -4)"/>
+  </g>
+  <!-- cardboard scenery on strings -->
+  <g stroke="#b98a4e" stroke-width="9" stroke-linejoin="round">
+    <path d="M250 168c-34 0-36-42-4-44 6-34 58-34 64-4 34-8 44 46 8 48z" fill="#fff"/>
+    <path d="M880 196c-30 0-32-38-2-40 6-30 52-30 58-4 30-6 38 42 6 44z" fill="#fff"/>
+    <path d="M176 474c-18-60 14-108 46-104 8-46 78-46 84 2 36-2 50 58 30 102z" fill="#7fb13b"/>
+    <path d="M936 474V352c0-24 14-34 34-34h34c22 0 34 12 34 34v122z" fill="#f4b526"/>
+  </g>
+  <path d="M206 420c10-16 26-16 34 0M262 402c10-16 26-16 34 0M228 452c10-14 24-14 32 0" stroke="#568322" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g fill="#5c2f08"><circle cx="970" cy="374" r="9"/><circle cx="1006" cy="374" r="9"/><path d="M962 406h52c-8 32-44 32-52 0z"/></g>
+  <rect x="-1400" width="4000" height="600" fill="url(#spot)"/>
+  <ellipse cx="604" cy="543" rx="172" ry="16" fill="#5a2c0a" opacity=".55"/>
+  <g id="dog" transform="translate(596 540) scale(1.45)"></g>
+  <g id="curtain"></g>
+</svg>
+<div class="floor">
+  <div id="mode"><span>Verbinde</span></div>
+  <div id="say" role="status" aria-live="polite">Moin Friendos! Was soll er machen?</div>
+  <div class="in">
+    <section aria-label="Tricks"><div id="tricks"></div></section>
+    <aside>
+      <button id="stop" type="button">STOPP</button>
+      <button id="reset" type="button" hidden>Not-Halt freigeben</button>
+      <div id="pad"></div>
+      <p class="hint">Gedrückt halten zum Laufen, loslassen zum Stehen. Pfeiltasten gehen auch, Esc stoppt.</p>
+      <button id="quit" type="button">Show beenden</button>
+    </aside>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const STAND={front_left:[16,95,25],front_right:[16,95,25],hind_left:[-16,95,25],hind_right:[-16,95,25]};
+
+// Two-bone leg, cosmetic only: the robot's real linkage is solved in Python.
+function leg(hx,hy,fx,fy,dir,far){
+  const L=57,dx=fx-hx,dy=fy-hy,d=Math.min(Math.hypot(dx,dy),L*2-1),h=Math.sqrt(L*L-d*d/4);
+  const kx=(hx+fx)/2-dir*h*dy/d,ky=(hy+fy)/2+dir*h*dx/d;
+  const p=`M${hx} ${hy}L${kx} ${ky}L${fx} ${fy-5}`,c=far?'#8d9aa5':'#f2f4f5';
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${p}" stroke="#b98a4e" stroke-width="21"/><path d="${p}" stroke="${c}" stroke-width="13"/></g><circle cx="${fx}" cy="${fy-5}" r="8" fill="${far?'#7d0712':'#d90d1c'}"/>`;
+}
+// Feet stay on the ground (y=0); the body moves over them, as on the robot.
+function dog(p,o={}){
+  const mean=(a,b,i)=>(p[a][i]+p[b][i])/2;
+  const yf=mean('front_left','front_right',1),yh=mean('hind_left','hind_right',1);
+  const sx=-(mean('front_left','front_right',0)-16+mean('hind_left','hind_right',0)+16)/2;
+  const sf=(p.front_right[2]-p.front_left[2])/2,sh=(p.hind_right[2]-p.hind_left[2])/2;
+  const X=62,k=1.12,fh=-yf*k,hh=-yh*k,tilt=Math.atan2(fh-hh,X*2)*180/Math.PI;
+  const legs=(far)=>[['front',X,fh,sf],['hind',-X,hh,sh]].map(([n,x,y,s])=>{
+    const q=p[`${n}_${far?'right':'left'}`],gx=(n=='front'?q[0]-16:q[0]+16);
+    const lift=!far&&n=='front'&&o.paw?46+Math.sin(o.t*9)*9:0,off=far?13:0;
+    return leg(x+sx+s*.6+off,y+2,x+off+sx+gx+lift*.8,-lift-(far?7:0),n=='front'?1:1,far)}).join('');
+  const wag=Math.sin((o.t||0)*(o.happy?16:4))*(o.happy?17:7)+sh*2,shut=o.sleep;
+  const body=`<g transform="translate(${sx+(sf+sh)*.3} ${(fh+hh)/2}) rotate(${tilt})">
+   <g transform="rotate(${wag} -86 -14)"><path d="M-84-12Q-112-24-114-54" stroke="#b98a4e" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M-84-12Q-112-24-114-54" stroke="#d90d1c" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+   <path d="M-92-30q0-14 14-14H74q18 0 18 16V2q0 18-18 18H-76Q-92 20-92 4z" fill="#f2f4f5" stroke="#b98a4e" stroke-width="7"/>
+   <path d="M-88 2H88v2q0 12-14 12H-74Q-88 16-88 6z" fill="#c4cdd3"/>
+   <path d="M-46-41H34V-8q0 8-8 8H-38q-8 0-8-8z" fill="#d90d1c"/>
+   <path d="M-20-8-6-30 8-8M-15-15H3" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="-35" r="3" fill="#fff"/><circle cx="0" cy="-35" r="3" fill="#fff"/>
+   <g transform="translate(${88+sf*.9} -44) rotate(${-tilt*.35+sf*.8})">
+    <path d="M-20-30-30-62-2-42z" fill="#d90d1c" stroke="#b98a4e" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-28-28q0-16 16-16H26q20 0 24 20l3 14q2 18-16 18H-10Q-28 8-28-8z" fill="#f2f4f5" stroke="#b98a4e" stroke-width="7"/>
+    <path d="M-14-32H32q12 0 14 14l1 8q0 8-8 8H-10q-9 0-9-9v-12q0-9 5-9z" fill="#25323b"/>
+    ${shut?'<path d="M-6-17q7 7 14 0M20-17q7 7 14 0" stroke="#7fe9f5" stroke-width="4" fill="none" stroke-linecap="round"/>':'<circle cx="2" cy="-18" r="7" fill="#7fe9f5"/><circle cx="28" cy="-18" r="7" fill="#7fe9f5"/><circle cx="4" cy="-20" r="2.5" fill="#fff"/><circle cx="30" cy="-20" r="2.5" fill="#fff"/>'}
+    <circle cx="51" cy="-7" r="6" fill="#2a150b"/>
+   </g></g>`;
+  return legs(true)+body+legs(false);
+}
+
+$('planks').innerHTML=Array.from({length:49},(_,i)=>{const x=(i-24)*96;return `<path d="M${600+x*.62} 430L${600+x*1.25} 600"/>`}).join('')+'<path d="M-1400 431H2600" stroke="#5b2f0d" stroke-width="6"/>';
+// The scene is as wide as the window; height decides the scale, so the dog and
+// the lettering are never cropped. The curtains hang at whatever edge results.
+function fit(){
+  const r=$('stage').getBoundingClientRect(),w=Math.max(570*r.width/r.height,730),h=w*r.height/r.width,x=600-w/2,y=600-h;
+  const side=w<900?.45:Math.min(1.5,w/1200);
+  $('stage').setAttribute('viewBox',`${x} ${y} ${w} ${h}`);
+  $('curtain').innerHTML=[0,1].map(s=>`<g transform="translate(${s?x+w:x} 0) scale(${s?-side:side} 1)">`+[0,1,2,3,4].map(i=>`<path d="M${i*40-8} ${y}H${i*40+40}Q${i*33+46} 300 ${i*30+30} 600H${i*30-12}Q${i*33+2} 300 ${i*40-8} ${y}z" fill="url(#fold)"/>`).join('')+'</g>').join('')
+   +Array.from({length:Math.ceil(w/120)},(_,i)=>`<path transform="translate(${x+i*120} ${y})" d="M-2 0H122V14Q60 50-2 14z" fill="url(#fold)"/>`).join('');
+}
+fit();addEventListener('resize',fit);
+
+let shown=structuredClone(STAND),goal=STAND,st={},online=true,note='',noteUntil=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ms){
+  const t=ms/1000;
+  for(const k in shown)for(let i=0;i<3;i++)shown[k][i]+=(goal[k][i]-shown[k][i])*.22;
+  $('dog').innerHTML=dog(shown,{t:calm?0:t,happy:!!st.playing&&st.playing!='nickerchen'&&!calm,paw:st.playing=='pfote',sleep:st.playing=='nickerchen'});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function say(text,bad){note=text;noteUntil=Date.now()+(bad?5000:2500);$('say').textContent=text;$('say').classList.toggle('bad',!!bad)}
+async function post(action,body={}){
+  try{
+    const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();
+    if(!j.ok)say(j.message,true);else if(action!='drive')say(j.message);
+    return j.ok;
+  }catch{say('Keine Verbindung zur Steuerung!',true);return false}
+}
+
+async function load(){
+  const tricks=await(await fetch('/api/tricks')).json();
+  for(const t of tricks){
+    const b=document.createElement('button');b.type='button';b.className='t';b.id='t-'+t.id;b.dataset.ok=t.available?1:'';
+    b.innerHTML=`<svg viewBox="-150 -238 330 246" aria-hidden="true">${dog(t.preview,{t:.1,paw:t.id=='pfote',sleep:t.id=='nickerchen'})}</svg><b></b><span></span><i></i>`;
+    b.querySelector('b').textContent=t.label;b.querySelector('span').textContent=t.available?t.line:'Braucht die RoboDog-Firmware';
+    b.onclick=()=>post('trick',{id:t.id}).then(poll);$('tricks').append(b);
+  }
+}
+let polling=false;
+async function poll(){
+  if(polling)return;polling=true;
+  try{st=await(await fetch('/api/state')).json();goal=st.pose;online=true}
+  catch{online=false}
+  polling=false;
+  for(const b of document.querySelectorAll('.t')){
+    const on=b.id=='t-'+st.playing;b.classList.toggle('on',on);
+    b.disabled=!b.dataset.ok||!online||st.estopped||(!!st.playing&&!on);
+    b.querySelector('i').style.width=on?st.progress*100+'%':0;
+  }
+  const live=st.backend=='http';$('mode').className=live?'live':'';
+  $('mode').firstChild.textContent=live?'Live: Klicks bewegen den echten Hund':'Probe: kein echter Hund verbunden';
+  $('reset').hidden=!st.estopped;
+  if(!online)say('Keine Verbindung zur Steuerung!',true);
+  else if(st.estopped)say('Not-Halt: '+(st.reason||''),true);
+  else if(Date.now()>noteUntil){$('say').classList.remove('bad');$('say').textContent=st.message||'Moin Friendos! Was soll er machen?'}
+}
+load().then(poll).catch(()=>say('Keine Verbindung zur Steuerung!',true));
+setInterval(poll,150);
+
+const PAD=[['forward_left',-45,''],['forward',0,'Vor'],['forward_right',45,''],['left',-90,'Links'],null,['right',90,'Rechts'],null,['backward',180,'Zurück'],null];
+const NAMES={forward_left:'Vor und links',forward_right:'Vor und rechts'};
+let held=null,timer=0;
+function hold(move){
+  if(held==move)return;release(false);held=move;$('m-'+move).classList.add('on');
+  const beat=async()=>{if(held==move&&!(await post('drive',{move}))&&held==move)release()};
+  beat();timer=setInterval(beat,300);
+}
+function release(send=true){
+  if(!held)return;$('m-'+held).classList.remove('on');held=null;clearInterval(timer);if(send)post('stop');
+}
+for(const d of PAD){
+  if(!d){$('pad').append(document.createElement('span'));continue}
+  const [m,r,l]=d,b=document.createElement('button');b.type='button';b.id='m-'+m;b.setAttribute('aria-label',NAMES[m]||l);
+  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${r} 12 12)" d="M12 3 21 14H15.500V21H8.500V14H3z" fill="#d90d1c"/></svg>${l}`;
+  b.onpointerdown=e=>{if(e.button)return;b.setPointerCapture(e.pointerId);hold(m)};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{if(held==m)release()};
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();hold(m)}};
+  b.onkeyup=e=>{if((e.key==' '||e.key=='Enter')&&held==m)release()};
+  $('pad').append(b);
+}
+const KEYS={ArrowUp:'forward',ArrowDown:'backward',ArrowLeft:'left',ArrowRight:'right'};
+addEventListener('keydown',e=>{
+  if(e.key=='Escape'){release(false);post('stop')}
+  else if(KEYS[e.key]){e.preventDefault();if(!e.repeat)hold(KEYS[e.key])}
+});
+addEventListener('keyup',e=>{if(KEYS[e.key]==held)release()});
+addEventListener('blur',()=>release());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+$('stop').onclick=()=>{release(false);post('stop')};
+$('reset').onclick=()=>post('reset');
+$('quit').onclick=()=>post('quit');
+}
+</script>
+</body>
+</html>

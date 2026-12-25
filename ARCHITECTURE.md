@@ -301,6 +301,8 @@ src/robodog/          Python package (src layout)
   teach/              routine schema, loader/validator, player, teach-in
                       session (poses) + sequence session (drive moves)
                       + web UI + scriptable console
+  show/               audience page (M9): trick catalogue, the one stage that
+                      performs them, and the German web page
   calibration.py      servo zero table: schema, loader, PWM mapping input
   calibrate.py        guided hardware procedures that produce that table
   viz/                stick-figure rendering from FK (optional `viz` extra)
